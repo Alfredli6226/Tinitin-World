@@ -1,4 +1,4 @@
-import { getTenantBySlug } from '@/lib/tenant'
+import { getTenantBySlug, getDefaultTenantConfig } from '@/lib/tenant'
 import { notFound } from 'next/navigation'
 
 type Props = {
@@ -7,7 +7,7 @@ type Props = {
 
 export default async function SchoolTripPage({ params }: Props) {
   const { tenant: slug } = await params
-  const tenantConfig = await getTenantBySlug(slug)
+  const tenantConfig = await getTenantBySlug(slug) ?? getDefaultTenantConfig()
 
   if (!tenantConfig) {
     notFound()

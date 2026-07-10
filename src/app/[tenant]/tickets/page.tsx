@@ -7,7 +7,7 @@ type Props = {
 
 export default async function TicketsPage({ params }: Props) {
   const { tenant: slug } = await params
-  const tenantConfig = await getTenantBySlug(slug)
+  const tenantConfig = await getTenantBySlug(slug) ?? getDefaultTenantConfig()
 
   if (!tenantConfig) {
     notFound()
