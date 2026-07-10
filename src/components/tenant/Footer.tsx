@@ -1,11 +1,32 @@
 'use client'
 
+import { useParams } from 'next/navigation'
+
+type FooterContact = {
+  phone: string
+  email: string
+  address: string
+}
+
 type FooterProps = {
   tenantName: string
   primaryColor: string
+  contact?: FooterContact
+  socialLinks?: Record<string, string>
 }
 
-export default function Footer({ tenantName, primaryColor }: FooterProps) {
+export default function Footer({ tenantName, primaryColor, contact, socialLinks }: FooterProps) {
+  const params = useParams()
+  const tenant = (params?.tenant as string) || 'tinitin-town'
+
+  const phone = contact?.phone || '+6012-345 6789'
+  const email = contact?.email || `info@${tenantName.toLowerCase().replace(/\s+/g, '')}.com`
+  const address = contact?.address || 'Kuala Lumpur, Malaysia'
+
+  const socialItems = socialLinks
+    ? Object.entries(socialLinks).filter(([, url]) => url)
+    : []
+
   return (
     <footer style={{
       background: '#222',
@@ -27,19 +48,29 @@ export default function Footer({ tenantName, primaryColor }: FooterProps) {
           <div>
             <h4 style={{ color: 'white', fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>Quick Links</h4>
             <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <a href="#" style={{ color: '#999', textDecoration: 'none' }}>Tickets</a>
-              <a href="#" style={{ color: '#999', textDecoration: 'none' }}>Birthday Parties</a>
-              <a href="#" style={{ color: '#999', textDecoration: 'none' }}>School Trips</a>
-              <a href="#" style={{ color: '#999', textDecoration: 'none' }}>Classes</a>
+              <a href={`/${tenant}/tickets`} style={{ color: '#999', textDecoration: 'none' }}>Tickets</a>
+              <a href={`/${tenant}/party`} style={{ color: '#999', textDecoration: 'none' }}>Birthday Parties</a>
+              <a href={`/${tenant}/school-trip`} style={{ color: '#999', textDecoration: 'none' }}>School Trips</a>
+              <a href={`/${tenant}/classes`} style={{ color: '#999', textDecoration: 'none' }}>Classes</a>
             </div>
           </div>
           <div>
             <h4 style={{ color: 'white', fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>Contact</h4>
             <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span>📞 +6012-345 6789</span>
-              <span>✉️ info@{tenantName.toLowerCase().replace(/\\s+/g, '')}.com</span>
-              <span>📍 Kuala Lumpur, Malaysia</span>
+              {phone && <span>📞 {phone}</span>}
+              {email && <span>✉️ {email}</span>}
+              {address && <span>📍 {address}</span>}
             </div>
+            {socialItems.length > 0 && (
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                {socialItems.map(([platform, url]) => (
+                  <a key={platform} href={url} target="_blank" rel="noopener noreferrer"
+                    style={{ color: '#999', textDecoration: 'none', fontSize: '12px' }}>
+                    {platform === 'facebook' ? '📘' : platform === 'instagram' ? '📸' : platform === 'tiktok' ? '🎵' : '🔗'} {platform}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <div style={{

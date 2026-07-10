@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import type { TenantConfig } from '@/lib/tenant'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
 
 type ContentBlock = {
   id: string
@@ -40,14 +41,18 @@ export default function TenantHomeClient({ tenantConfig, slug }: Props) {
   const heroBlock = getBlock('homepage-hero')
   const featuresBlock = getBlock('homepage-features')
 
-  const quickLinks = [
-    { href: `/${slug}/tickets`, emoji: '🎟️', label: 'Book Tickets', desc: 'Browse prices and book your visit' },
-    { href: `/${slug}/party`, emoji: '🎉', label: 'Birthday Parties', desc: 'Celebrate with unforgettable packages' },
-    { href: `/${slug}/school-trip`, emoji: '🏫', label: 'School Trips', desc: 'Fun educational field trips' },
-    { href: `/${slug}/classes`, emoji: '🎨', label: 'Kids Classes', desc: 'Activity classes for all ages' },
-    { href: `/${slug}/membership`, emoji: '👑', label: 'Membership', desc: 'Exclusive perks and savings' },
-    { href: `/${slug}/vouchers`, emoji: '🎁', label: 'Gift Vouchers', desc: 'Give the gift of fun' },
+  const { isFeatureEnabled } = useTenant()
+
+  const allQuickLinks = [
+    { href: `/${slug}/tickets`, emoji: '🎟️', label: 'Book Tickets', desc: 'Browse prices and book your visit', feature: 'tickets' },
+    { href: `/${slug}/party`, emoji: '🎉', label: 'Birthday Parties', desc: 'Celebrate with unforgettable packages', feature: 'party' },
+    { href: `/${slug}/school-trip`, emoji: '🏫', label: 'School Trips', desc: 'Fun educational field trips', feature: 'school_trip' },
+    { href: `/${slug}/classes`, emoji: '🎨', label: 'Kids Classes', desc: 'Activity classes for all ages', feature: 'classes' },
+    { href: `/${slug}/membership`, emoji: '👑', label: 'Membership', desc: 'Exclusive perks and savings', feature: 'membership' },
+    { href: `/${slug}/vouchers`, emoji: '🎁', label: 'Gift Vouchers', desc: 'Give the gift of fun', feature: 'vouchers' },
   ]
+
+  const quickLinks = allQuickLinks.filter(link => isFeatureEnabled(link.feature))
 
   const galleryImages = [
     { emoji: '🎠', label: 'Play Area' },
@@ -57,6 +62,10 @@ export default function TenantHomeClient({ tenantConfig, slug }: Props) {
     { emoji: '🧩', label: 'Puzzle Corner' },
     { emoji: '🎭', label: 'Drama Zone' },
   ]
+
+  // Feature-flag-aware CTAs
+  const showTickets = isFeatureEnabled('tickets')
+  const showParty = isFeatureEnabled('party')
 
   return (
     <div>
@@ -89,35 +98,39 @@ export default function TenantHomeClient({ tenantConfig, slug }: Props) {
             {heroBlock?.content || 'The ultimate indoor playground experience for kids and families. Safe, fun, and unforgettable adventures await!'}
           </p>
           <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a
-              href={`/${slug}/tickets`}
-              style={{
-                padding: '14px 32px',
-                background: 'white',
-                color: primaryColor,
-                borderRadius: '8px',
-                textDecoration: 'none',
-                fontWeight: 700,
-                fontSize: '16px',
-              }}
-            >
-              Book Tickets →
-            </a>
-            <a
-              href={`/${slug}/party`}
-              style={{
-                padding: '14px 32px',
-                background: 'rgba(255,255,255,0.15)',
-                color: 'white',
-                borderRadius: '8px',
-                textDecoration: 'none',
-                fontWeight: 600,
-                fontSize: '16px',
-                border: '1px solid rgba(255,255,255,0.3)',
-              }}
-            >
-              Birthday Parties
-            </a>
+            {showTickets && (
+              <a
+                href={`/${slug}/tickets`}
+                style={{
+                  padding: '14px 32px',
+                  background: 'white',
+                  color: primaryColor,
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                  fontWeight: 700,
+                  fontSize: '16px',
+                }}
+              >
+                Book Tickets →
+              </a>
+            )}
+            {showParty && (
+              <a
+                href={`/${slug}/party`}
+                style={{
+                  padding: '14px 32px',
+                  background: 'rgba(255,255,255,0.15)',
+                  color: 'white',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                  fontSize: '16px',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                }}
+              >
+                Birthday Parties
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -222,21 +235,23 @@ export default function TenantHomeClient({ tenantConfig, slug }: Props) {
         <p style={{ opacity: 0.9, marginBottom: '25px' }}>
           Book your visit today and create unforgettable memories!
         </p>
-        <a
-          href={`/${slug}/tickets`}
-          style={{
-            padding: '14px 36px',
-            background: 'white',
-            color: primaryColor,
-            borderRadius: '8px',
-            textDecoration: 'none',
-            fontWeight: 700,
-            fontSize: '16px',
-            display: 'inline-block',
-          }}
-        >
-          Book Now →
-        </a>
+        {showTickets && (
+          <a
+            href={`/${slug}/tickets`}
+            style={{
+              padding: '14px 36px',
+              background: 'white',
+              color: primaryColor,
+              borderRadius: '8px',
+              textDecoration: 'none',
+              fontWeight: 700,
+              fontSize: '16px',
+              display: 'inline-block',
+            }}
+          >
+            Book Now →
+          </a>
+        )}
       </section>
     </div>
   )

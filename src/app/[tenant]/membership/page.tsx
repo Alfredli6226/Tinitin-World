@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 
 type MembershipPackage = {
   id: string
@@ -37,6 +39,11 @@ export default function MembershipPage() {
   const router = useRouter()
   const slug = params.tenant as string
   const { user } = useCustomerAuth()
+  const { isFeatureEnabled, primaryColor } = useTenant()
+
+  if (!isFeatureEnabled('membership')) {
+    return <ComingSoon featureName="Membership" primaryColor={primaryColor} icon="👑" />
+  }
 
   const [membershipPkgs, setMembershipPkgs] = useState<MembershipPackage[]>([])
   const [myMemberships, setMyMemberships] = useState<Membership[]>([])

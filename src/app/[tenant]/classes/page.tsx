@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 
 type ClassItem = {
   id: string
@@ -28,6 +30,11 @@ export default function ClassesPage() {
   const router = useRouter()
   const slug = params.tenant as string
   const { user } = useCustomerAuth()
+  const { isFeatureEnabled, primaryColor } = useTenant()
+
+  if (!isFeatureEnabled('classes')) {
+    return <ComingSoon featureName="Kids Classes" primaryColor={primaryColor} icon="🎨" />
+  }
 
   const [classes, setClasses] = useState<ClassItem[]>([])
   const [loading, setLoading] = useState(true)

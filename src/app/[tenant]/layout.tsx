@@ -1,4 +1,4 @@
-import { getTenantBySlug, getDefaultTenantConfig } from '@/lib/tenant'
+import { getTenantBySlug, getDefaultTenantConfig, getTenantSettings } from '@/lib/tenant'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import TenantLayoutClient from './_layout-client'
@@ -15,6 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${tenantConfig.name} - Indoor Playground`,
     description: `Welcome to ${tenantConfig.name}`,
+    icons: tenantConfig.favicon_url ? {
+      icon: tenantConfig.favicon_url,
+    } : undefined,
   }
 }
 
@@ -61,10 +64,14 @@ export default async function TenantLayout({ children, params }: Props) {
     )
   }
 
+  // Load additional settings from tt_config
+  const settings = await getTenantSettings(tenantConfig.id)
+
   return (
     <TenantLayoutClient
       slug={slug}
       tenantConfig={tenantConfig}
+      settings={settings}
     >
       {children}
     </TenantLayoutClient>

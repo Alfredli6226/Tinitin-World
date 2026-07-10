@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 import TicketSelector from '@/components/tenant/TicketSelector'
 import VisitorForm from '@/components/tenant/VisitorForm'
 import OrderSummary from '@/components/tenant/OrderSummary'
@@ -40,6 +42,16 @@ function pBtn(color: string): React.CSSProperties {
 }
 
 export default function TicketsPage() {
+  const { isFeatureEnabled } = useTenant()
+
+  if (!isFeatureEnabled('tickets')) {
+    return <ComingSoon featureName="Tickets" primaryColor="#FF6B00" icon="🎟️" />
+  }
+
+  return <TicketsPageInner />
+}
+
+function TicketsPageInner() {
   const params = useParams()
   const slug = params.tenant as string
   const { user } = useCustomerAuth()
@@ -52,6 +64,7 @@ export default function TicketsPage() {
   const [processing, setProcessing] = useState(false)
   const [orderResult, setOrderResult] = useState<any>(null)
   const [error, setError] = useState('')
+  const { primaryColor } = useTenant()
 
   useEffect(() => {
     async function loadTickets() {

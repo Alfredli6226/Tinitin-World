@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { useCart } from '@/lib/cart-context'
 import CartDrawer from '@/components/tenant/CartDrawer'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 
 type MerchItem = {
   id: string
@@ -42,8 +44,11 @@ export default function MerchPage() {
   const [orderResult, setOrderResult] = useState<any>(null)
   const [error, setError] = useState('')
   const [addingId, setAddingId] = useState<string | null>(null)
+  const { isFeatureEnabled, primaryColor } = useTenant()
 
-  const primaryColor = '#FF6B00'
+  if (!isFeatureEnabled('merch')) {
+    return <ComingSoon featureName="Merchandise" primaryColor={primaryColor} icon="🛍️" />
+  }
 
   useEffect(() => {
     async function loadMerch() {

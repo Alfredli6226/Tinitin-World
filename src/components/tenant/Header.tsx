@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
 import { useCart } from '@/lib/cart-context'
+import { useTenant } from '@/lib/tenant-context'
 import CartDrawer from './CartDrawer'
 
 type HeaderProps = {
@@ -16,6 +17,7 @@ type HeaderProps = {
 export default function Header({ tenant, tenantName, primaryColor, secondaryColor, logoUrl }: HeaderProps) {
   const { user, logout } = useCustomerAuth()
   const { count } = useCart()
+  const { isFeatureEnabled } = useTenant()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
@@ -26,17 +28,19 @@ export default function Header({ tenant, tenantName, primaryColor, secondaryColo
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const navLinks = [
-    { href: `/${tenant}`, label: 'Home' },
-    { href: `/${tenant}/tickets`, label: 'Tickets' },
-    { href: `/${tenant}/restaurant`, label: 'Restaurant' },
-    { href: `/${tenant}/merch`, label: 'Merch' },
-    { href: `/${tenant}/party`, label: 'Party' },
-    { href: `/${tenant}/school-trip`, label: 'School Trip' },
-    { href: `/${tenant}/classes`, label: 'Classes' },
-    { href: `/${tenant}/membership`, label: 'Membership' },
-    { href: `/${tenant}/vouchers`, label: 'Vouchers' },
+  const allNavLinks = [
+    { href: `/${tenant}`, label: 'Home', feature: '' },
+    { href: `/${tenant}/tickets`, label: 'Tickets', feature: 'tickets' },
+    { href: `/${tenant}/restaurant`, label: 'Restaurant', feature: 'restaurant' },
+    { href: `/${tenant}/merch`, label: 'Merch', feature: 'merch' },
+    { href: `/${tenant}/party`, label: 'Party', feature: 'party' },
+    { href: `/${tenant}/school-trip`, label: 'School Trip', feature: 'school_trip' },
+    { href: `/${tenant}/classes`, label: 'Classes', feature: 'classes' },
+    { href: `/${tenant}/membership`, label: 'Membership', feature: 'membership' },
+    { href: `/${tenant}/vouchers`, label: 'Vouchers', feature: 'vouchers' },
   ]
+
+  const navLinks = allNavLinks.filter(l => !l.feature || isFeatureEnabled(l.feature))
 
   return (
     <>

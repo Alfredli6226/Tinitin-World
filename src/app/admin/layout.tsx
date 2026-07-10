@@ -30,14 +30,17 @@ const navItems: NavItem[] = [
   { label: 'Menu', href: '/admin/menu', icon: '🍽️', minRole: 'admin' },
   { label: 'Merch', href: '/admin/merch', icon: '🛍️', minRole: 'admin' },
   { label: 'Orders', href: '/admin/orders', icon: '📋', minRole: 'staff' },
+  { label: 'Settings', href: '/admin/settings', icon: '⚙️', minRole: 'super_admin' },
 ]
 
 function AdminShell({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, hasRole } = useAuth()
+  const { user, loading, logout, hasRole, isSuperAdmin } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [tenants, setTenants] = useState<{ id: string; name: string; slug: string }[]>([])
+  const [currentTenantSlug, setCurrentTenantSlug] = useState('')
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768)
@@ -46,8 +49,26 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('resize', check)
   }, [])
 
+  // Load tenants for super_admin
+  useEffect(() => {
+    if (isSuperAdmin) {
+      fetch('/api/admin/tenants')
+        .then(r => r.json())
+        .then(data => {
+          if (data.tenants) {
+            setTenants(data.tenants.map((t: any) => ({ id: t.id, name: t.name, slug: t.slug })))
+          }
+        })
+        .catch(() => {})
+    }
+  }, [isSuperAdmin])
+
   const handleNavClick = useCallback(() => {
     if (window.innerWidth < 768) setSidebarOpen(false)
+  }, [])
+
+  const handleTenantSwitch = useCallback((slug: string) => {
+    setCurrentTenantSlug(slug)
   }, [])
 
   if (pathname === '/admin/login') {
@@ -144,6 +165,37 @@ function AdminShell({ children }: { children: React.ReactNode }) {
             <span style={{ fontWeight: 700, fontSize: '14px', whiteSpace: 'nowrap' }}>TiniTin Admin</span>
           )}
         </div>
+
+        {/* Tenant Switcher (super_admin only) */}
+        {sidebarOpen && isSuperAdmin && tenants.length > 0 && (
+          <div style={{
+            padding: '10px 12px',
+            borderBottom: '1px solid rgba(255,255,255,0.1)',
+          }}>
+            <select
+              value={currentTenantSlug}
+              onChange={e => handleTenantSwitch(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                background: 'rgba(255,255,255,0.1)',
+                color: 'white',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                outline: 'none',
+              }}
+            >
+              {tenants.map(t => (
+                <option key={t.id} value={t.slug} style={{ background: '#222', color: 'white' }}>
+                  🏪 {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <nav style={{ flex: 1, padding: sidebarOpen ? '15px 10px' : '15px 5px', overflowY: 'auto' }}>
           {sidebarOpen ? (

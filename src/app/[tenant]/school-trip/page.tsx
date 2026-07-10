@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 import VisitorForm from '@/components/tenant/VisitorForm'
 import OrderSummary from '@/components/tenant/OrderSummary'
 import PaymentSimulate from '@/components/tenant/PaymentSimulate'
@@ -38,6 +40,11 @@ function pBtn(color: string): React.CSSProperties {
 export default function SchoolTripPage() {
   const params = useParams()
   const slug = params.tenant as string
+  const { isFeatureEnabled, primaryColor } = useTenant()
+
+  if (!isFeatureEnabled('school_trip')) {
+    return <ComingSoon featureName="School Trips" primaryColor={primaryColor} icon="🏫" />
+  }
 
   const [packages, setPackages] = useState<Package[]>([])
   const [loadingPkgs, setLoadingPkgs] = useState(true)

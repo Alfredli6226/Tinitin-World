@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 
 type Voucher = {
   id: string
@@ -31,6 +33,11 @@ export default function VouchersPage() {
   const router = useRouter()
   const slug = params.tenant as string
   const { user } = useCustomerAuth()
+  const { isFeatureEnabled, primaryColor } = useTenant()
+
+  if (!isFeatureEnabled('vouchers')) {
+    return <ComingSoon featureName="Gift Vouchers" primaryColor={primaryColor} icon="🎁" />
+  }
 
   const [tab, setTab] = useState<Tab>('buy')
   const [message, setMessage] = useState('')

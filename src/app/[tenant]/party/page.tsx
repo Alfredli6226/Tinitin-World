@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useTenant } from '@/lib/tenant-context'
+import ComingSoon from '@/components/tenant/ComingSoon'
 import VisitorForm from '@/components/tenant/VisitorForm'
 import OrderSummary from '@/components/tenant/OrderSummary'
 import PaymentSimulate from '@/components/tenant/PaymentSimulate'
@@ -44,6 +46,11 @@ export default function PartyPage() {
   const params = useParams()
   const slug = params.tenant as string
   const { user } = useCustomerAuth()
+  const { isFeatureEnabled, primaryColor } = useTenant()
+
+  if (!isFeatureEnabled('party')) {
+    return <ComingSoon featureName="Birthday Parties" primaryColor={primaryColor} icon="🎉" />
+  }
 
   const [packages, setPackages] = useState<Package[]>([])
   const [loading, setLoading] = useState(true)
