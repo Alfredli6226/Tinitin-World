@@ -22,10 +22,12 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: '📊', minRole: 'staff' },
-  { label: 'CMS Editor', href: '/admin/cms-editor', icon: '✏️', minRole: 'admin' },
+  { label: 'CMS Editor', href: '/admin/cms-editor', icon: '📝', minRole: 'admin' },
   { label: 'Tickets', href: '/admin/tickets', icon: '🎟️', minRole: 'admin' },
   { label: 'Packages', href: '/admin/packages', icon: '📦', minRole: 'admin' },
   { label: 'Customers', href: '/admin/customers', icon: '👥', minRole: 'staff' },
+  { label: 'Promotions', href: '/admin/promotions', icon: '🏷️', minRole: 'admin' },
+  { label: 'Orders', href: '/admin/orders', icon: '📋', minRole: 'staff' },
 ]
 
 function AdminShell({ children }: { children: React.ReactNode }) {
