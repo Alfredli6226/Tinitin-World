@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useCustomerAuth } from '@/lib/customer-auth-context'
+import { useCart } from '@/lib/cart-context'
+import CartDrawer from './CartDrawer'
 
 type HeaderProps = {
   tenant: string
@@ -13,8 +15,10 @@ type HeaderProps = {
 
 export default function Header({ tenant, tenantName, primaryColor, secondaryColor, logoUrl }: HeaderProps) {
   const { user, logout } = useCustomerAuth()
+  const { count } = useCart()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10)
@@ -25,6 +29,8 @@ export default function Header({ tenant, tenantName, primaryColor, secondaryColo
   const navLinks = [
     { href: `/${tenant}`, label: 'Home' },
     { href: `/${tenant}/tickets`, label: 'Tickets' },
+    { href: `/${tenant}/restaurant`, label: 'Restaurant' },
+    { href: `/${tenant}/merch`, label: 'Merch' },
     { href: `/${tenant}/party`, label: 'Party' },
     { href: `/${tenant}/school-trip`, label: 'School Trip' },
     { href: `/${tenant}/classes`, label: 'Classes' },
@@ -56,13 +62,13 @@ export default function Header({ tenant, tenantName, primaryColor, secondaryColo
         </div>
 
         {/* Desktop nav */}
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-          <div style={{ display: 'none', gap: '16px', alignItems: 'center' }} className="md-flex">
-            {navLinks.map((link) => (
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div style={{ display: 'none', gap: '12px', alignItems: 'center' }} className="md-flex">
+            {navLinks.slice(0, 5).map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                style={{ color: 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '14px', fontWeight: 500, transition: 'color 0.2s' }}
+                style={{ color: 'rgba(255,255,255,0.85)', textDecoration: 'none', fontSize: '13px', fontWeight: 500, transition: 'color 0.2s', whiteSpace: 'nowrap' }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = 'white')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.85)')}
               >
@@ -70,6 +76,35 @@ export default function Header({ tenant, tenantName, primaryColor, secondaryColo
               </a>
             ))}
           </div>
+
+          {/* Cart icon */}
+          <div style={{ position: 'relative' }}>
+            <button
+              onClick={() => setCartOpen(true)}
+              style={{
+                background: 'rgba(255,255,255,0.15)', color: 'white', border: 'none',
+                borderRadius: '50%', width: '38px', height: '38px',
+                cursor: 'pointer', fontSize: '18px', display: 'flex',
+                alignItems: 'center', justifyContent: 'center',
+                position: 'relative',
+              }}
+              title="Cart"
+            >
+              🛒
+              {count > 0 && (
+                <span style={{
+                  position: 'absolute', top: '-4px', right: '-4px',
+                  background: '#d32f2f', color: 'white', borderRadius: '50%',
+                  width: '18px', height: '18px', fontSize: '10px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontWeight: 700,
+                }}>
+                  {count}
+                </span>
+              )}
+            </button>
+          </div>
+
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {user ? (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -131,6 +166,12 @@ export default function Header({ tenant, tenantName, primaryColor, secondaryColo
           ))}
         </div>
       )}
+
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        primaryColor={primaryColor}
+      />
 
       <style jsx>{`
         @media (min-width: 768px) {

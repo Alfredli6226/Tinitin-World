@@ -1,6 +1,7 @@
 'use client'
 
 import { CustomerAuthProvider } from '@/lib/customer-auth-context'
+import { CartProvider } from '@/lib/cart-context'
 import Header from '@/components/tenant/Header'
 import Footer from '@/components/tenant/Footer'
 import type { TenantConfig } from '@/lib/tenant'
@@ -17,6 +18,7 @@ export default function TenantLayoutClient({ children, slug, tenantConfig }: Pro
 
   return (
     <CustomerAuthProvider tenant={slug}>
+      <CartProvider>
       <div
         style={
           {
@@ -36,6 +38,7 @@ export default function TenantLayoutClient({ children, slug, tenantConfig }: Pro
         <main>{children}</main>
         <Footer tenantName={tenantConfig.name} primaryColor={primaryColor} />
       </div>
+      </CartProvider>
     </CustomerAuthProvider>
   )
 }

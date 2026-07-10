@@ -50,6 +50,8 @@ export default async function TenantLayout({ children, params }: Props) {
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             <a href={`/${slug}`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>Home</a>
             <a href={`/${slug}/tickets`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>Tickets</a>
+            <a href={`/${slug}/restaurant`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>Restaurant</a>
+            <a href={`/${slug}/merch`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>Merch</a>
             <a href={`/${slug}/party`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>Party</a>
             <a href={`/${slug}/school-trip`} style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>School Trip</a>
           </div>

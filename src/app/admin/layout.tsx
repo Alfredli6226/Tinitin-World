@@ -27,6 +27,8 @@ const navItems: NavItem[] = [
   { label: 'Packages', href: '/admin/packages', icon: '📦', minRole: 'admin' },
   { label: 'Customers', href: '/admin/customers', icon: '👥', minRole: 'staff' },
   { label: 'Promotions', href: '/admin/promotions', icon: '🏷️', minRole: 'admin' },
+  { label: 'Menu', href: '/admin/menu', icon: '🍽️', minRole: 'admin' },
+  { label: 'Merch', href: '/admin/merch', icon: '🛍️', minRole: 'admin' },
   { label: 'Orders', href: '/admin/orders', icon: '📋', minRole: 'staff' },
 ]
 

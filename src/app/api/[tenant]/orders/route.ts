@@ -53,7 +53,7 @@ export async function POST(
     if (!tenantId) return NextResponse.json({ error: 'Tenant not found' }, { status: 404 })
 
     const body = await request.json()
-    const { order_type, customer, items, total_amount, payment_method } = body
+    const { order_type, customer, items, total_amount, payment_method, notes } = body
 
     if (!order_type || !items || !items.length) {
       return NextResponse.json({ error: 'order_type and items are required' }, { status: 400 })
@@ -70,7 +70,6 @@ export async function POST(
 
       if (existing) {
         customerId = existing.id
-        // Update info if provided
         if (customer.name || customer.phone) {
           await sb.from('tt_customers').update({
             name: customer.name || undefined,
@@ -94,6 +93,13 @@ export async function POST(
     const orderNumber = generateOrderNumber(slug)
     const now = new Date().toISOString()
 
+    // Build order metadata for F&B / merch
+    const orderMetadata: Record<string, any> = {}
+    if (order_type === 'food_beverage') {
+      orderMetadata.order_mode = body.order_mode || 'dine_in' // dine_in or takeaway
+      orderMetadata.table_number = body.table_number || null
+    }
+
     // Create order
     const { data: order, error: orderError } = await sb.from('tt_orders').insert({
       tenant_id: tenantId,
@@ -102,52 +108,65 @@ export async function POST(
       order_number: orderNumber,
       status: 'pending',
       total_amount: total_amount || 0,
+      notes: notes || null,
+      metadata: orderMetadata,
       created_at: now,
     }).select().single()
 
     if (orderError) throw orderError
 
-    // Create order items + QR codes
+    // Create order items
     const orderItems: any[] = []
     for (const item of items) {
-      const { data: orderItem, error: itemError } = await sb.from('tt_order_items').insert({
+      const insertData: Record<string, any> = {
         order_id: order.id,
+        item_type: item.item_type || (order_type === 'food_beverage' ? (item.category || 'food') : 'addon'),
+        item_name: item.name || item.item_name || null,
+        quantity: item.quantity || 1,
+        unit_price: item.unit_price || 0,
+        total_price: (item.quantity || 1) * (item.unit_price || 0),
         ticket_type_id: item.ticket_type_id || null,
         package_id: item.package_id || null,
         class_id: item.class_id || null,
-        quantity: item.quantity || 1,
-        unit_price: item.unit_price || 0,
-        subtotal: (item.quantity || 1) * (item.unit_price || 0),
         guest_name: item.guest_name || null,
         guest_age: item.guest_age || null,
+        menu_item_id: item.menu_item_id || null,
+        merch_item_id: item.merch_item_id || null,
         metadata: item.metadata || null,
-      }).select().single()
+      }
+
+      const { data: orderItem, error: itemError } = await sb.from('tt_order_items').insert(insertData).select().single()
 
       if (itemError) throw itemError
       orderItems.push(orderItem)
 
-      // Create QR code for each unit
+      // Create QR code for ticket items
       if (order_type === 'ticket' || order_type === 'school_trip') {
         for (let i = 0; i < (item.quantity || 1); i++) {
           const qrCode = generateQRCode(orderItem.id)
           await sb.from('tt_qr_admissions').insert({
+            tenant_id: tenantId,
+            order_id: order.id,
             order_item_id: orderItem.id,
-            code: qrCode,
-            guest_name: item.guest_name || null,
+            qr_code: qrCode,
+            visitor_name: item.guest_name || null,
             status: 'active',
           })
         }
       }
+
+      // Stock decrement for merch items - could be added as a DB trigger later
     }
 
     // Create payment transaction (simulated)
-    const { data: paymentTx } = await sb.from('tt_payment_txns').insert({
+    await sb.from('tt_payment_txns').insert({
+      tenant_id: tenantId,
       order_id: order.id,
       amount: total_amount || 0,
       status: 'completed',
       payment_method: payment_method || 'simulated',
-      txn_reference: `SIM-${Date.now()}`,
-    }).select().single()
+      gateway_txn_id: `SIM-${Date.now()}`,
+    })
 
     // Update order status to confirmed
     await sb.from('tt_orders').update({ status: 'confirmed' }).eq('id', order.id)
